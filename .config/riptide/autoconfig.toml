@@ -9,6 +9,8 @@
 "content.blocking.whitelist" = ["mail.google.com", "grafana.secmet.co", "calendar.google.com", "github.com", "web.whatsapp.com", "securitymetrics.atlassian.net"]
 "content.notifications.presenter" = "libnotify"
 "content.notifications.timeout" = 10000
+"downloads.location.picker" = true
+"fileselect.handler" = "prompt"
 "spellcheck.languages" = ["en-US"]
 "ui.theme" = "kanagawa-dragon"
 
@@ -21,9 +23,10 @@
 [per_domain."https://meet.google.com"]
 "content.desktop_capture" = "true"
 "content.media.audio_capture" = "true"
-"content.media.camera" = "Poly Studio P5 webcam"
-"content.media.speaker" = "Default - MacBook Air Speakers (Built-in)"
 "content.media.video_capture" = "true"
+"content.notifications.enabled" = "true"
+
+[per_domain."https://messages.google.com"]
 "content.notifications.enabled" = "true"
 
 [per_domain."https://ntfy.sh"]
