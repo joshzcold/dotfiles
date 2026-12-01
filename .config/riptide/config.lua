@@ -22,6 +22,12 @@ rt.bind("<Ctrl-j>", "spawn --userscript jenkins_rebuild")
 rt.bind("<Ctrl-g>", "spawn --userscript go_to_gravity")
 rt.bind("<Ctrl-Shift-b>", "spawn --userscript multi_quickmark")
 rt.bind("<Ctrl-t>", "spawn --userscript toggle_dark_mode")
+for _, mode in ipairs({ "normal", "insert" }) do
+  rt.bind("<Ctrl-=>", "zoom-in", mode)
+  rt.bind("<Ctrl-+>", "zoom-in", mode)
+  rt.bind("<Ctrl-->", "zoom-out", mode)
+  rt.bind("<Ctrl-0>", "zoom", mode)
+end
 
 -- From ~/.config/qutebrowser/autoconfig.yml. The defaults already have q, qa and wq.
 local aliases = rt.get("aliases")
@@ -65,7 +71,22 @@ if rt.platform == "macos" then
   rt.bind("<Meta-c>", yank_selection)
   rt.bind("<Meta-c>", yank_selection, "caret")
   rt.bind("<Meta-c>", yank_selection, "insert")
-  rt.bind("<Meta-v>", "insert-text {clipboard}", "insert")
+  -- insert-text fires no paste event, so split-box fields (TOTP codes) fill only the first box.
+  -- Dispatch a real paste event in the focused frame, and insert the text only if the page ignores it.
+  local function paste_clipboard()
+    rt.spawn({ "pbpaste" }, {}, function(r)
+      if r.code ~= 0 or not r.stdout or r.stdout == "" then return end
+      rt.page.eval(([[(() => {
+        const text = %s;
+        const el = document.activeElement || document.body;
+        const dt = new DataTransfer();
+        dt.setData("text/plain", text);
+        const ev = new ClipboardEvent("paste", { clipboardData: dt, bubbles: true, cancelable: true });
+        if (el.dispatchEvent(ev)) document.execCommand("insertText", false, text);
+      })()]]):format(rt.json.encode(r.stdout)), function() end, { frame = "focused" })
+    end)
+  end
+  rt.bind("<Meta-v>", paste_clipboard, "insert")
 end
 
 -- Bitwarden logins through the bw CLI; riptide adds the passwords plugin it fills through.
