@@ -81,9 +81,9 @@
 
 /* enums */
 enum { CurNormal, CurResize, CurMove, CurLast }; /* cursor */
-enum { SchemeNorm, SchemeSel }; /* color schemes */
+enum { SchemeNorm, SchemeSel, SchemeClock }; /* color schemes */
 enum { NetSupported, NetWMName, NetWMState, NetWMCheck,
-       NetSystemTray, NetSystemTrayOP, NetSystemTrayOrientation, NetSystemTrayOrientationHorz,
+       NetSystemTray, NetSystemTrayOP, NetSystemTrayOrientation, NetSystemTrayOrientationHorz, NetSystemTrayVisual,
        NetWMFullscreen, NetActiveWindow, NetWMWindowType,
        NetWMWindowTypeDialog, NetClientList,
        NetNumberOfDesktops, NetCurrentDesktop, NetWMDesktop, NetLast }; /* EWMH atoms */
@@ -340,6 +340,7 @@ static Cur *cursor[CurLast];
 static Clr **scheme;
 static Display *dpy;
 static Drw *drw;
+static Fnt *normfnt, *boldfnt;
 static Monitor *mons, *selmon;
 static Window root, wmcheckwin;
 
@@ -1002,9 +1003,25 @@ drawbar(Monitor *m)
 
 	/* draw status first so it can be overdrawn by tags later */
 	if (m == selmon) { /* status is only drawn on selected monitor */
+		char *b = strchr(stext, '\x01');
 		drw_setscheme(drw, scheme[SchemeNorm]);
-		sw = TEXTW(stext) - lrpad / 2 + 2; /* 2px right padding */
-		drw_text(drw, m->ww - sw - stw, 0, sw, bh, lrpad / 2 - 2, stext, 0);
+		if (!b) {
+			sw = TEXTW(stext) - lrpad / 2 + 2; /* 2px right padding */
+			drw_text(drw, m->ww - sw - stw, 0, sw, bh, lrpad / 2 - 2, stext, 0);
+		} else {
+			unsigned int nw, bw;
+			*b = '\0';
+			nw = drw_fontset_getwidth(drw, stext) + lrpad / 2 - 2;
+			drw_setfontset(drw, boldfnt);
+			bw = drw_fontset_getwidth(drw, b + 1) + 4;
+			sw = nw + bw;
+			drw_setscheme(drw, scheme[SchemeClock]);
+			drw_text(drw, m->ww - bw - stw, 0, bw, bh, 0, b + 1, 0);
+			drw_setscheme(drw, scheme[SchemeNorm]);
+			drw_setfontset(drw, normfnt);
+			drw_text(drw, m->ww - sw - stw, 0, nw, bh, lrpad / 2 - 2, stext, 0);
+			*b = '\x01';
+		}
 	}
 
 	resizebarwin(m);
@@ -2105,7 +2122,9 @@ setup(void)
 	sh = DisplayHeight(dpy, screen);
 	root = RootWindow(dpy, screen);
 	drw = drw_create(dpy, screen, root, sw, sh);
-	if (!drw_fontset_create(drw, fonts, LENGTH(fonts)))
+	if (!(boldfnt = drw_fontset_create(drw, boldfonts, LENGTH(boldfonts))))
+		die("no bold fonts could be loaded.");
+	if (!(normfnt = drw_fontset_create(drw, fonts, LENGTH(fonts))))
 		die("no fonts could be loaded.");
 	lrpad = drw->fonts->h;
 	bh = drw->fonts->h + 2;
@@ -2122,6 +2141,7 @@ setup(void)
 	netatom[NetSystemTrayOP] = XInternAtom(dpy, "_NET_SYSTEM_TRAY_OPCODE", False);
 	netatom[NetSystemTrayOrientation] = XInternAtom(dpy, "_NET_SYSTEM_TRAY_ORIENTATION", False);
 	netatom[NetSystemTrayOrientationHorz] = XInternAtom(dpy, "_NET_SYSTEM_TRAY_ORIENTATION_HORZ", False);
+	netatom[NetSystemTrayVisual] = XInternAtom(dpy, "_NET_SYSTEM_TRAY_VISUAL", False);
 	netatom[NetWMName] = XInternAtom(dpy, "_NET_WM_NAME", False);
 	netatom[NetWMState] = XInternAtom(dpy, "_NET_WM_STATE", False);
 	netatom[NetWMCheck] = XInternAtom(dpy, "_NET_SUPPORTING_WM_CHECK", False);
@@ -2692,22 +2712,8 @@ void
 updatesystrayicongeom(Client *i, int w, int h)
 {
 	if (i) {
-		i->h = bh;
-		if (w == h)
-			i->w = bh;
-		else if (h == bh)
-			i->w = w;
-		else
-			i->w = (int) ((float)bh * ((float)w / (float)h));
-		applysizehints(i, &(i->x), &(i->y), &(i->w), &(i->h), False);
-		/* force icons into the systray dimensions if they don't want to */
-		if (i->h > bh) {
-			if (i->w == i->h)
-				i->w = bh;
-			else
-				i->w = (int) ((float)bh * ((float)i->w / (float)i->h));
-			i->h = bh;
-		}
+		/* Always square: wide icons such as NoMachine's otherwise leave a gap. */
+		i->w = i->h = bh;
 	}
 }
 
@@ -2762,6 +2768,12 @@ updatesystray(void)
 		XSelectInput(dpy, systray->win, SubstructureNotifyMask);
 		XChangeProperty(dpy, systray->win, netatom[NetSystemTrayOrientation], XA_CARDINAL, 32,
 				PropModeReplace, (unsigned char *)&netatom[NetSystemTrayOrientationHorz], 1);
+		{
+			/* Qt icons draw an opaque background unless the tray names its visual. */
+			VisualID vid = XVisualIDFromVisual(DefaultVisual(dpy, screen));
+			XChangeProperty(dpy, systray->win, netatom[NetSystemTrayVisual], XA_VISUALID, 32,
+					PropModeReplace, (unsigned char *)&vid, 1);
+		}
 		XChangeWindowAttributes(dpy, systray->win, CWEventMask|CWOverrideRedirect|CWBackPixel, &wa);
 		XMapRaised(dpy, systray->win);
 		XSetSelectionOwner(dpy, netatom[NetSystemTray], systray->win, CurrentTime);

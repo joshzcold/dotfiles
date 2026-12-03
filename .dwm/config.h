@@ -21,6 +21,8 @@ static const int swallowfloating =
 static const int showbar = 1; /* 0 means no bar */
 static const int topbar = 0;  /* 0 means bottom bar */
 static const char *fonts[] = {"monospace:size=10"};
+/* Status text after a \x01 byte is drawn with this font. */
+static const char *boldfonts[] = {"monospace:bold:size=10"};
 static const char dmenufont[] = "monospace:size=10";
 static const char col_gray1[] = "#222222";
 static const char col_gray2[] = "#444444";
@@ -28,10 +30,12 @@ static const char col_gray3[] = "#bbbbbb";
 static const char col_gray4[] = "#eeeeee";
 static const char col_cyan[] = "#525252";
 static const char col_orange[] = "#b54500";
+static const char col_red[] = "#ff5555";
 static const char *colors[][3] = {
     /*               fg         bg         border   */
     [SchemeNorm] = {col_gray3, col_gray1, col_gray2},
     [SchemeSel] = {col_gray4, col_cyan, col_orange},
+    [SchemeClock] = {col_red, col_gray1, col_gray2},
 };
 /* swallow emacs */
 static const char emacsclient[] = "emacsclient";

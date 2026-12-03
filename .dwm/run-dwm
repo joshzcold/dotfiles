@@ -58,8 +58,18 @@ wifi() {
   fi
 }
 
+# Bold clock from 16:30 to 17:30. Set CLOCK_BOLD_FORCE=1 to always bold, for testing.
+CLOCK_BOLD_FORCE=0
+clock() {
+  local t=$(date +"%m-%d %r") hm=$((10#$(date +%H%M)))
+  if (( CLOCK_BOLD_FORCE || (hm >= 1630 && hm < 1730) )); then
+    t=$'\x01'"$t" # dwm draws text after \x01 in boldfonts
+  fi
+  echo "$t"
+}
+
 while true; do
-  xsetroot -name "$(cpu) $(memory) $(battery) $(wifi) $(vpn) $(date +"%m-%d %r")"
+  xsetroot -name "$(cpu) $(memory) $(battery) $(wifi) $(vpn) $(clock)"
   sleep 5 # Update time every 5 seconds
 done &
 

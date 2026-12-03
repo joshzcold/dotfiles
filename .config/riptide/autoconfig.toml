@@ -8,6 +8,7 @@
 "colors.hints.match.fg" = "#ffb752"
 "colors.webpage.darkmode.enabled" = false
 "content.blocking.whitelist" = ["mail.google.com", "grafana.secmet.co", "calendar.google.com", "github.com", "web.whatsapp.com", "securitymetrics.atlassian.net"]
+"content.headers.referer" = "always"
 "content.notifications.presenter" = "libnotify"
 "content.notifications.timeout" = 10000
 "downloads.location.picker" = true
