@@ -10,26 +10,12 @@ function aerospace_update_all() {
 
 	local args=() workspace
 	for workspace in $(aerospace list-workspaces --all); do
-		args+=(--set "space.${workspace}")
-		if [[ "${occupied}" == *" ${workspace} "* ]]; then
-			args+=("icon=${workspace} 󰧞")
-		else
-			args+=("icon=${workspace}")
-		fi
-		if [[ "${workspace}" = "${focused}" ]]; then
-			args+=(
-				"icon.color=${aerospace_active_fg_color}"
-				"label.color=${aerospace_active_fg_color}"
-				"background.drawing=on"
-				"background.color=${aerospace_active_bg_color}"
-			)
-		else
-			args+=(
-				"icon.color=${aerospace_inactive_fg_color}"
-				"label.color=${aerospace_inactive_fg_color}"
-				"background.drawing=off"
-			)
-		fi
+		local fg="${aerospace_empty_fg_color}" bg=off
+		[[ "${occupied}" == *" ${workspace} "* ]] && fg="${aerospace_inactive_fg_color}"
+		[[ "${workspace}" = "${focused}" ]] && fg="${aerospace_active_fg_color}" bg=on
+		args+=(--set "space.${workspace}" "icon=${workspace}"
+			"icon.color=${fg}" "label.color=${fg}"
+			"background.color=${aerospace_active_bg_color}" "background.drawing=${bg}")
 	done
 
 	sketchybar "${args[@]}"
@@ -41,7 +27,9 @@ function aerospace_init() {
 		sketchybar --add item "space.${workspace}" left \
 			--set "space.${workspace}" \
 			"click_script=aerospace workspace ${workspace}" \
-			icon.drawing=on label.drawing=off padding_left=0 padding_right=0 icon.padding_left=7 icon.padding_right=7
+			icon.drawing=on label.drawing=off padding_left=0 padding_right=0 icon.padding_left=8 icon.padding_right=8 \
+			icon.font="Hack Nerd Font:Bold:12.0" label.font="Hack Nerd Font:Regular:12.0" \
+			label.padding_left=0 label.padding_right=8
 	done
 
 	# One hidden watcher handles the event, instead of one script per workspace item.
