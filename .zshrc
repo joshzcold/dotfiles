@@ -8,7 +8,7 @@ PROMPT=" $PROMPT"
 # source ~/.fzf-tab/fzf-tab.plugin.zsh
 # zstyle ':fzf-tab:*' accept-line enter
 
-if [[ "$(uname)" == "Darwin" ]]; then
+if [[ "$OSTYPE" == darwin* ]]; then
   export PATH=$PATH:/opt/homebrew/opt/coreutils/libexec/gnubin
   export PATH=/usr/local/share/python:$PATH
   source /opt/homebrew/bin/virtualenvwrapper_lazy.sh
@@ -77,11 +77,11 @@ if [ -n "$SSH_CLIENT" ] || [ -n "$SSH_TTY" ]; then
 elif [ -n "$KITTY_WINDOW_ID" ]; then
   export TERM=xterm-kitty
 fi
-export JIRA_API_TOKEN=$(cat ~/git/codepaste/JiraToken)
+export JIRA_API_TOKEN=$(<~/git/codepaste/JiraToken)
 export JIRA_API_USER=joshua.cold@securitymetrics.com
 # export BW_CLIENTSECRET=$(cat ~/git/codepaste/BitwardenClientSecret)
-export CR_PAT=$(cat ~/git/codepaste/GitHubContainerRegistryToken)
-export BITBUCKET_TOKEN=$(cat ~/git/codepaste/BitBucketPat)
+export CR_PAT=$(<~/git/codepaste/GitHubContainerRegistryToken)
+export BITBUCKET_TOKEN=$(<~/git/codepaste/BitBucketPat)
 
 # let `time` command output in simple seconds
 export TIMEFORMAT=%R
@@ -107,8 +107,18 @@ export PATH=$DOTNET_ROOT:$DOTNET_ROOT/tools:$PATH
 
 [ -f " ~/.nix-profile/etc/profile.d/hm-session-vars.sh" ] && souce ~/.nix-profile/etc/profile.d/hm-session-vars.sh
 
+# Source a command's output from a cache, regenerating it when missing or older than $2.
+# Each subshell costs ~0.15s at startup on this Mac; `rm -rf ~/.cache/zsh` forces a refresh.
+_zcache() {
+  local f="$HOME/.cache/zsh/$1.zsh" dep=$2; shift 2
+  if [[ ! -s $f || ( -n $dep && $dep -nt $f ) ]]; then
+    mkdir -p "${f:h}" && "$@" >| "$f"
+  fi
+  source "$f"
+}
+
 # load custom dir colors (ignore 777 permissions for NTFS mounts)
-eval "$(dircolors ~/.dircolors)"
+_zcache dircolors ~/.dircolors dircolors ~/.dircolors
 
 HISTFILE="$HOME/.zsh_history"
 HISTSIZE=10000000
@@ -131,13 +141,18 @@ bindkey -v
 # load completions
 autoload -Uz compinit
 autoload -Uz bashcompinit
-if [[ -n ${ZDOTDIR}/.zcompdump(#qN.mh+24) ]]; then
-	compinit;
-  bashcompinit;
-else
-	compinit -C;
-  bashcompinit -C;
-fi;
+# Full compinit (with its security audit) only when the dump is missing or over a day old.
+() {
+  setopt local_options extended_glob
+  local dump=${ZDOTDIR:-$HOME}/.zcompdump
+  local -a stale=($dump(N.mh+24))
+  if [[ ! -s $dump || ${#stale} -gt 0 ]]; then
+    compinit
+  else
+    compinit -C
+  fi
+}
+bashcompinit
 
 
 alias genpass="openssl rand -base64 32"
@@ -823,7 +838,7 @@ if [ -f "$HOME/.nix-profile/share/fzf/key-bindings.zsh" ]; then
   source "$HOME/.nix-profile/share/fzf/key-bindings.zsh"
 fi
 [ -s "$NVM_DIR/bash_completion" ] && \. "$NVM_DIR/bash_completion"  # This loads nvm bash_completion
-eval "$(starship init zsh)"
+_zcache starship /opt/homebrew/bin/starship starship init zsh --print-full-init
 
 # Load flow bash completion
 

@@ -41,11 +41,12 @@ sketchybar --default "${default[@]}"
 # https://felixkratz.github.io/SketchyBar/config/components#space----associate-mission-control-spaces-with-an-item
 # to indicate active and available mission control spaces.
 #
-sketchybar --add event aerospace_workspace_change
-
-for sid in $(aerospace list-workspaces --all); do
-	update_on_workspace_change "${sid}" "init"
-done
+if /opt/homebrew/bin/rift-cli query workspaces >/dev/null 2>&1; then
+	source "${CONFIG_DIR}/plugins/rift.sh"
+	rift_init
+else
+	aerospace_init
+fi
 
 ##### Adding Left Items #####
 # We add some regular items to the left side of the bar, where
