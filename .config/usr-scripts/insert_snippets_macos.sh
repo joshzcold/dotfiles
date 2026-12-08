@@ -3,7 +3,7 @@ set -euo pipefail
 set -x
 IFS=$'\n\t'
 
-selection=$(choose -m < ~/.config/usr-scripts/rofi_snippets.txt)
+selection=$($HOME/.config/usr-scripts/kitty-pick -m -p snippet < ~/.config/usr-scripts/rofi_snippets.txt)
 
 if [[ -n "$selection" ]]; then
 	delimiter="%EVAL"

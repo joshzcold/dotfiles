@@ -66,8 +66,10 @@ workspace_names = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10"]
 
 app_rules = [
   { app_id = "org.qutebrowser.qutebrowser", floating = false },
-  # Rift ignores `choose` prompts (launcher, rename, emoji, snippets, vault), so they stay where they open.
+  # Rift ignores `choose` prompts (rename, emoji, snippets, vault), so they stay where they open.
   { app_name = "choose", manage = false },
+  # fzf pickers (cmd-d launcher and kitty-pick prompts): a small centred floating kitty window.
+  { app_id = "net.kovidgoyal.kitty", title_substring = "kitty-picker", floating = true, position = { x = 0.5, y = 0.4 }, size = { w = 640, h = 400 } },
 ]
 
 [keys]
@@ -79,7 +81,7 @@ app_rules = [
 "Meta + E" = { exec = ["/bin/bash", "-c", "PATH=/opt/homebrew/bin:$PATH bash ~/.config/usr-scripts/macos-emoji.sh"] }
 "Meta + Shift + V" = { exec = ["/bin/bash", "-c", "PATH=/opt/homebrew/bin:$PATH /opt/homebrew/bin/bash ~/.config/usr-scripts/vault-clipboard.sh"] }
 "Meta + Shift + S" = { exec = ["/bin/bash", "-c", "PATH=/opt/homebrew/bin:$PATH /opt/homebrew/bin/bash ~/.config/usr-scripts/insert_snippets_macos.sh"] }
-"Meta + D" = { exec = ["/bin/bash", "-c", "PATH=/opt/homebrew/bin:$PATH bash ~/.config/usr-scripts/app-launcher.sh"] }
+"Meta + D" = { exec = ["/Applications/kitty.app/Contents/MacOS/kitty", "--single-instance", "--title", "kitty-picker", "/Users/joshua.cold/.config/usr-scripts/app-launcher.sh"] }
 "Meta + N" = { exec = ["/bin/bash", "-c", "PATH=/opt/homebrew/bin:$PATH bash ~/.config/usr-scripts/sketchbar-rename.sh"] }
 
 # Replaces aerospace-close-stay.sh; auto_switch_workspace_on_activation = false keeps you here.

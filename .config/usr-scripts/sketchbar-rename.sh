@@ -6,7 +6,7 @@ else
 	current=$(aerospace list-workspaces --focused)
 fi
 
-new=$(echo "${current}" | choose -m)
+new=$(echo "${current}" | $HOME/.config/usr-scripts/kitty-pick -m -p rename)
 
 if [ -n "$new" ] && [ ! "$new" = "$current" ]; then
 	sketchybar --set "space.${current}" label="${new}" label.drawing=on

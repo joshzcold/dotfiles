@@ -4,7 +4,7 @@ export LANG=en_US.UTF-8
 
 selection=$(
     cat "$HOME/.config/usr-scripts/emoji" | \
-    choose | \
+    $HOME/.config/usr-scripts/kitty-pick -p emoji | \
     cut -d= -f2
 )
 
