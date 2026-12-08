@@ -39,7 +39,7 @@ function rift_init() {
 		sketchybar --add item "space.${name}" left \
 			--set "space.${name}" \
 			"click_script=${RIFT_CLI} execute workspace switch ${index}" \
-			icon.drawing=on label.drawing=on
+			icon.drawing=on label.drawing=off padding_left=0 padding_right=0 icon.padding_left=7 icon.padding_right=7
 	done < <("${RIFT_CLI}" query workspaces | jq -r '.[] | "\(.index) \(.name)"')
 
 	sketchybar --add event rift_changed \

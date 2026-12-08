@@ -41,7 +41,7 @@ function aerospace_init() {
 		sketchybar --add item "space.${workspace}" left \
 			--set "space.${workspace}" \
 			"click_script=aerospace workspace ${workspace}" \
-			icon.drawing=on label.drawing=on
+			icon.drawing=on label.drawing=off padding_left=0 padding_right=0 icon.padding_left=7 icon.padding_right=7
 	done
 
 	# One hidden watcher handles the event, instead of one script per workspace item.

@@ -36,7 +36,7 @@ new_window_placement = "master"
 [settings.layout.gaps.outer]
 top = 0
 left = 2
-bottom = 32
+bottom = 26
 right = 2
 
 [settings.layout.gaps.inner]

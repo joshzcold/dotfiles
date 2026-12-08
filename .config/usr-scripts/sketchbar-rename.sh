@@ -9,7 +9,7 @@ fi
 new=$(echo "${current}" | choose -m)
 
 if [ -n "$new" ] && [ ! "$new" = "$current" ]; then
-	sketchybar --set "space.${current}" label="${new}"
+	sketchybar --set "space.${current}" label="${new}" label.drawing=on
 else
-	sketchybar --set "space.${current}" label=
+	sketchybar --set "space.${current}" label= label.drawing=off
 fi
