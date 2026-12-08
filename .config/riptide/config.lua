@@ -72,6 +72,13 @@ if rt.platform == "macos" then
   rt.bind("<Meta-c>", yank_selection)
   rt.bind("<Meta-c>", yank_selection, "caret")
   rt.bind("<Meta-c>", yank_selection, "insert")
+  rt.bind("Y", function()
+    rt.page.eval("location.pathname", function(path)
+      if not path or path == "" then return end
+      rt.spawn({ "/usr/bin/env", "LANG=en_US.UTF-8", "pbcopy" }, { stdin = path })
+      rt.message("Yanked " .. path)
+    end)
+  end)
   -- insert-text fires no paste event, so split-box fields (TOTP codes) fill only the first box.
   -- Dispatch a real paste event in the focused frame, and insert the text only if the page ignores it.
   -- pbcopy/pbpaste turn non-ASCII text such as emoji into "?" unless the locale is UTF-8,
