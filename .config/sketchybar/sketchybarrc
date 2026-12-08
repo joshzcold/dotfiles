@@ -72,13 +72,20 @@ sketchybar --add item chevron left \
 # https://felixkratz.github.io/SketchyBar/config/events
 
 sketchybar --add item clock right \
-	--set clock update_freq=10 icon= script="$PLUGIN_DIR/clock.sh" \
+	--set clock update_freq=10 icon= script="$PLUGIN_DIR/clock.sh" click_script="open x-apple.systempreferences:com.apple.Date-Time-Settings.extension" \
+	--subscribe clock mouse.entered mouse.exited \
 	--add item volume right \
-	--set volume script="$PLUGIN_DIR/volume.sh" \
-	--subscribe volume volume_change \
+	--set volume script="$PLUGIN_DIR/volume.sh" click_script="open x-apple.systempreferences:com.apple.Sound-Settings.extension" \
+	--subscribe volume volume_change mouse.entered mouse.exited \
 	--add item battery right \
-	--set battery update_freq=120 script="$PLUGIN_DIR/battery.sh" \
-	--subscribe battery system_woke power_source_change
+	--set battery update_freq=60 script="$PLUGIN_DIR/battery.sh" click_script="open x-apple.systempreferences:com.apple.Battery-Settings.extension" \
+	--subscribe battery system_woke power_source_change mouse.entered mouse.exited \
+	--add item wifi right \
+	--set wifi script="$PLUGIN_DIR/wifi.sh" click_script="open x-apple.systempreferences:com.apple.wifi-settings-extension" \
+	--subscribe wifi wifi_change system_woke mouse.entered mouse.exited \
+	--add item display right \
+	--set display icon=$'\uf108' label.drawing=off script="$PLUGIN_DIR/hover.sh" click_script="open x-apple.systempreferences:com.apple.Displays-Settings.extension" \
+	--subscribe display mouse.entered mouse.exited
 
 ##### Force all scripts to run the first time (never do this in a script) #####
 sketchybar --update
