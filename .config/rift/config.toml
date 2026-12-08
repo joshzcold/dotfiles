@@ -87,8 +87,8 @@ app_rules = [
 # AeroSpace focused left/right with wrap-around; prev/next_window wrap within the workspace.
 "Meta + J" = "prev_window"
 "Meta + K" = "next_window"
-"Meta + H" = { resize_window_grow = "horizontal" }
-"Meta + L" = { resize_window_shrink = "horizontal" }
+"Meta + H" = { adjust_master_ratio = -0.05 }
+"Meta + L" = { adjust_master_ratio = 0.05 }
 
 "Meta + Shift + J" = { move_node = "down" }
 "Meta + Shift + K" = { move_node = "up" }
