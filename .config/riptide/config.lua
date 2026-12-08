@@ -61,7 +61,7 @@ if rt.platform == "macos" then
   local function yank_selection()
     rt.page.eval(selection_js, function(text)
       if text and text ~= "" then
-        rt.spawn({ "pbcopy" }, { stdin = text })
+        rt.spawn({ "/usr/bin/env", "LANG=en_US.UTF-8", "pbcopy" }, { stdin = text })
         rt.message("Yanked selection")
       else
         rt.run("yank selection")
@@ -74,8 +74,10 @@ if rt.platform == "macos" then
   rt.bind("<Meta-c>", yank_selection, "insert")
   -- insert-text fires no paste event, so split-box fields (TOTP codes) fill only the first box.
   -- Dispatch a real paste event in the focused frame, and insert the text only if the page ignores it.
+  -- pbcopy/pbpaste turn non-ASCII text such as emoji into "?" unless the locale is UTF-8,
+  -- and apps launched from the Dock or Rift get no locale.
   local function paste_clipboard()
-    rt.spawn({ "pbpaste" }, {}, function(r)
+    rt.spawn({ "/usr/bin/env", "LANG=en_US.UTF-8", "pbpaste" }, {}, function(r)
       if r.code ~= 0 or not r.stdout or r.stdout == "" then return end
       rt.page.eval(([[(() => {
         const text = %s;

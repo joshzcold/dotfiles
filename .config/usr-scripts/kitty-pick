@@ -1,19 +1,23 @@
 #!/usr/bin/env bash
 # Drop-in for `choose`: pick a line from stdin with fzf in a floating kitty window titled "kitty-picker".
-# Usage: kitty-pick [-m] [-p prompt]; -m prints the typed query when nothing matches, like `choose -m`.
+# Usage: kitty-pick [-m] [-p prompt] [-s font-size] [-- extra fzf args]
+# -m prints the typed query when nothing matches, like `choose -m`; -s sets the picker window's font size.
 set -u
 export PATH=/opt/homebrew/bin:$PATH
 
 kitty=/Applications/kitty.app/Contents/MacOS/kitty
 print_query=0
 prompt=""
-while getopts 'mp:' opt; do
+size=""
+while getopts 'mp:s:' opt; do
 	case $opt in
 	m) print_query=1 ;;
 	p) prompt="$OPTARG " ;;
+	s) size="$OPTARG" ;;
 	*) exit 2 ;;
 	esac
 done
+shift $((OPTIND - 1))
 
 tmp=$(mktemp -d "${TMPDIR:-/tmp}/kitty-pick.XXXXXX") || exit 1
 trap 'rm -rf "$tmp"' EXIT
@@ -22,12 +26,16 @@ cat >"$tmp/in"
 fzf_args=(--layout=reverse --no-info --no-scrollbar --prompt="${prompt}❯ "
 	--color='hl:#5fafd7,hl+:#87d7ff,bg+:#005577,fg+:#eeeeee,pointer:#eeeeee,prompt:#bbbbbb')
 [ "$print_query" = 1 ] && fzf_args+=(--print-query)
+fzf_args+=("$@")
 
 # Remember the focused window so focus can go back to it (e.g. for pasting) once the picker closes.
 prev=$(rift-cli query windows 2>/dev/null | jq -c 'first(.[] | select(.is_focused)) | .id' 2>/dev/null)
 
 "$kitty" --single-instance --wait-for-single-instance-window-close --title kitty-picker \
-	/usr/bin/env LANG=en_US.UTF-8 /bin/sh -c '/opt/homebrew/bin/fzf "$@" <"$0/in" >"$0/out"' "$tmp" "${fzf_args[@]}"
+	/usr/bin/env LANG=en_US.UTF-8 /bin/sh -c '
+		dir=$1 size=$2; shift 2
+		[ -n "$size" ] && /Applications/kitty.app/Contents/MacOS/kitten @ set-font-size "$size" >/dev/null 2>&1
+		/opt/homebrew/bin/fzf "$@" <"$dir/in" >"$dir/out"' sh "$tmp" "$size" "${fzf_args[@]}"
 
 if [ -n "$prev" ] && [ "$prev" != null ]; then
 	rift-cli execute window focus --window-id "$prev" >/dev/null 2>&1
