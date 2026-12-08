@@ -36,14 +36,14 @@ new_window_placement = "master"
 [settings.layout.gaps.outer]
 top = 0
 left = 2
-bottom = 0
+bottom = 32
 right = 2
 
 [settings.layout.gaps.inner]
 horizontal = 2
 vertical = 2
 
-# AeroSpace used top = 30 on the XG2401 monitor. Get its UUID with `rift-cli query displays`.
+# AeroSpace used top = 30 on the XG2401 monitor; with the bar at the bottom use bottom = 32. Get its UUID with `rift-cli query displays`.
 # [settings.layout.gaps.per_display."XG2401-UUID-HERE".outer]
 # top = 30
 # left = 2
