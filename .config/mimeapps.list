@@ -31,3 +31,5 @@ text/html=riptide.desktop
 x-scheme-handler/about=riptide.desktop
 x-scheme-handler/unknown=riptide.desktop
 application/xhtml+xml=riptide.desktop
+text/markdown=riptide.desktop
+text/x-markdown=riptide.desktop
