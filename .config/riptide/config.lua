@@ -61,7 +61,7 @@ if rt.platform == "macos" then
   local function yank_selection()
     rt.page.eval(selection_js, function(text)
       if text and text ~= "" then
-        rt.spawn({ "pbcopy" }, { stdin = text })
+        rt.spawn({ "/usr/bin/env", "LANG=en_US.UTF-8", "pbcopy" }, { stdin = text })
         rt.message("Yanked selection")
       else
         rt.run("yank selection")
@@ -72,11 +72,40 @@ if rt.platform == "macos" then
   rt.bind("<Meta-c>", yank_selection)
   rt.bind("<Meta-c>", yank_selection, "caret")
   rt.bind("<Meta-c>", yank_selection, "insert")
+  rt.bind("Y", function()
+    rt.page.eval("location.pathname", function(path)
+      if not path or path == "" then return end
+      rt.spawn({ "/usr/bin/env", "LANG=en_US.UTF-8", "pbcopy" }, { stdin = path })
+      rt.message("Yanked " .. path)
+    end)
+  end)
   -- insert-text fires no paste event, so split-box fields (TOTP codes) fill only the first box.
   -- Dispatch a real paste event in the focused frame, and insert the text only if the page ignores it.
-  local function paste_clipboard()
-    rt.spawn({ "pbpaste" }, {}, function(r)
+  -- pbcopy/pbpaste turn non-ASCII text such as emoji into "?" unless the locale is UTF-8,
+  -- and apps launched from the Dock or Rift get no locale.
+  -- pbpaste only reads text, so an image on the clipboard is saved as PNG by AppleScript and pasted as a file.
+  local function paste_image()
+    local script = [[f=$(mktemp -t riptide-paste).png
+osascript -e "set f to open for access POSIX file \"$f\" with write permission" \
+  -e 'write (the clipboard as «class PNGf») to f' -e 'close access f' >/dev/null 2>&1 \
+  && base64 -i "$f" | tr -d '\n'; rm -f "$f"]]
+    rt.spawn({ "/bin/sh", "-c", script }, {}, function(r)
       if r.code ~= 0 or not r.stdout or r.stdout == "" then return end
+      rt.page.eval(([[(() => {
+        const bin = atob(%s);
+        const bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        const dt = new DataTransfer();
+        dt.items.add(new File([bytes], "image.png", { type: "image/png" }));
+        const el = document.activeElement || document.body;
+        el.dispatchEvent(new ClipboardEvent("paste", { clipboardData: dt, bubbles: true, cancelable: true }));
+      })()]]):format(rt.json.encode(r.stdout)), function() end, { frame = "focused" })
+    end)
+  end
+  local function paste_clipboard()
+    rt.spawn({ "/usr/bin/env", "LANG=en_US.UTF-8", "pbpaste" }, {}, function(r)
+      if r.code ~= 0 then return end
+      if not r.stdout or r.stdout == "" then return paste_image() end
       rt.page.eval(([[(() => {
         const text = %s;
         const el = document.activeElement || document.body;

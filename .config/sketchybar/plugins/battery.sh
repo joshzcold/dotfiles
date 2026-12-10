@@ -1,28 +1,30 @@
-#!/bin/sh
+#!/usr/bin/env bash
+. "$CONFIG_DIR/plugins/hover.sh"
+# Battery level; red when low, bolt when plugged in, blue while charging.
 
-PERCENTAGE="$(pmset -g batt | grep -Eo "\d+%" | cut -d% -f1)"
-CHARGING="$(pmset -g batt | grep 'AC Power')"
+source "${CONFIG_DIR}/colors.sh"
 
-if [ "$PERCENTAGE" = "" ]; then
-  exit 0
-fi
+batt="$(pmset -g batt)"
+percentage=$(grep -Eo '[0-9]+%' <<<"$batt" | head -1 | tr -d %)
+[ -n "$percentage" ] || exit 0
 
-case "${PERCENTAGE}" in
-  9[0-9]|100) ICON=""
-  ;;
-  [6-8][0-9]) ICON=""
-  ;;
-  [3-5][0-9]) ICON=""
-  ;;
-  [1-2][0-9]) ICON=""
-  ;;
-  *) ICON=""
+case "$percentage" in
+9[0-9] | 100) icon=$'\uf240' ;;
+[6-8][0-9]) icon=$'\uf241' ;;
+[3-5][0-9]) icon=$'\uf242' ;;
+[1-2][0-9]) icon=$'\uf243' ;;
+*) icon=$'\uf244' ;;
 esac
 
-if [[ "$CHARGING" != "" ]]; then
-  ICON=""
+color="$aerospace_inactive_fg_color"
+if grep -q 'AC Power' <<<"$batt"; then
+	# Plugged in: add a bolt, and turn blue only while actually charging (not when full or held).
+	icon+=$' \uf0e7'
+	grep -qE '; charging;' <<<"$batt" && color="$battery_charging_color"
+elif [ "$percentage" -le 20 ]; then
+	color="$battery_low_color"
 fi
 
-# The item invoking this script (name $NAME) will get its icon and label
-# updated with the current battery status
-sketchybar --set "$NAME" icon="$ICON" label="${PERCENTAGE}%"
+label="${percentage}%"
+
+sketchybar --set "$NAME" icon="$icon" label="$label" icon.color="$color" label.color="$color"

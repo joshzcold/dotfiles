@@ -1,0 +1,138 @@
+# Translated from ~/.aerospace.toml. Rift workspace indices are 0-based, so AeroSpace
+# workspace N is Rift index N-1; workspaces are named "1".."10" to keep sketchybar labels.
+
+[settings]
+animate = false
+
+# Manage every space without toggling it on first.
+default_disable = false
+
+# AeroSpace had neither; it only centred the mouse when the focused monitor changed.
+focus_follows_mouse = false
+mouse_follows_focus = false
+mouse_hides_on_focus = false
+
+# Stay on the current workspace when macOS activates another app, e.g. after closing the last window.
+auto_switch_workspace_on_activation = false
+
+run_on_start = [
+  "/bin/sh -c '/opt/homebrew/bin/sketchybar --reload 2>/dev/null || exec /opt/homebrew/bin/sketchybar'",
+  "/opt/homebrew/bin/rift-cli subscribe cli --event workspace_changed --command /opt/homebrew/bin/sketchybar --args --trigger --args rift_changed",
+  "/opt/homebrew/bin/rift-cli subscribe cli --event windows_changed --command /opt/homebrew/bin/sketchybar --args --trigger --args rift_changed",
+]
+
+hot_reload = true
+
+[settings.layout]
+mode = "master_stack"
+window_insertion_point = "next_to_selection"
+
+[settings.layout.master_stack]
+master_ratio = 0.55
+master_count = 1
+master_side = "left"
+new_window_placement = "master"
+
+[settings.layout.gaps.outer]
+top = 0
+left = 2
+bottom = 26
+right = 2
+
+[settings.layout.gaps.inner]
+horizontal = 2
+vertical = 2
+
+# AeroSpace used top = 30 on the XG2401 monitor; with the bar at the bottom use bottom = 32. Get its UUID with `rift-cli query displays`.
+# [settings.layout.gaps.per_display."XG2401-UUID-HERE".outer]
+# top = 30
+# left = 2
+# bottom = 0
+# right = 2
+
+[settings.ui.menu_bar]
+enabled = false
+
+[virtual_workspaces]
+# Number workspaces across all displays, like AeroSpace.
+mode = "global"
+enabled = true
+default_workspace_count = 10
+auto_assign_windows = true
+preserve_focus_per_workspace = true
+workspace_auto_back_and_forth = false
+switch_back_when_empty = false
+workspace_names = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10"]
+
+app_rules = [
+  { app_id = "org.qutebrowser.qutebrowser", floating = false },
+  # Rift ignores `choose` prompts (rename, emoji, snippets, vault), so they stay where they open.
+  { app_name = "choose", manage = false },
+  # fzf pickers (cmd-d launcher and kitty-pick prompts): a small centred floating kitty window.
+  { app_id = "net.kovidgoyal.kitty", title_substring = "kitty-picker", floating = true, position = { x = 0.5, y = 0.4 }, size = { w = 640, h = 400 } },
+]
+
+[keys]
+# --single-instance opens a window in the running kitty instead of a cold start.
+"Meta + Enter" = { exec = ["/Applications/kitty.app/Contents/MacOS/kitty", "--single-instance", "--override", "font_size=14.0", "-d", "/Users/joshua.cold"] }
+
+"Meta + S" = { exec = ["/usr/sbin/screencapture", "-c", "-s"] }
+"Meta + T" = { exec = ["/bin/bash", "-c", "PATH=/opt/homebrew/bin:$PATH bash ~/.config/usr-scripts/totp-macos"] }
+"Meta + E" = { exec = ["/bin/bash", "-c", "PATH=/opt/homebrew/bin:$PATH bash ~/.config/usr-scripts/macos-emoji.sh"] }
+"Meta + Shift + V" = { exec = ["/bin/bash", "-c", "PATH=/opt/homebrew/bin:$PATH /opt/homebrew/bin/bash ~/.config/usr-scripts/vault-clipboard.sh"] }
+"Meta + Shift + S" = { exec = ["/bin/bash", "-c", "PATH=/opt/homebrew/bin:$PATH /opt/homebrew/bin/bash ~/.config/usr-scripts/insert_snippets_macos.sh"] }
+"Meta + D" = { exec = ["/Applications/kitty.app/Contents/MacOS/kitty", "--single-instance", "--title", "kitty-picker", "/Users/joshua.cold/.config/usr-scripts/app-launcher.sh"] }
+"Meta + N" = { exec = ["/bin/bash", "-c", "PATH=/opt/homebrew/bin:$PATH bash ~/.config/usr-scripts/sketchbar-rename.sh"] }
+
+# Replaces aerospace-close-stay.sh; auto_switch_workspace_on_activation = false keeps you here.
+"Meta + Q" = "close_window"
+
+# AeroSpace focused left/right with wrap-around; prev/next_window wrap within the workspace.
+"Meta + J" = "prev_window"
+"Meta + K" = "next_window"
+"Meta + H" = { adjust_master_ratio = -0.05 }
+"Meta + L" = { adjust_master_ratio = 0.05 }
+
+"Meta + Shift + J" = { move_node = "down" }
+"Meta + Shift + K" = { move_node = "up" }
+"Meta + Shift + L" = { move_node = "right" }
+"Meta + Shift + H" = { move_node = "left" }
+
+"Meta + F" = "toggle_fullscreen"
+"Meta + Shift + Space" = "toggle_window_floating"
+
+"Meta + 1" = { switch_to_workspace = 0 }
+"Meta + 2" = { switch_to_workspace = 1 }
+"Meta + 3" = { switch_to_workspace = 2 }
+"Meta + 4" = { switch_to_workspace = 3 }
+"Meta + 5" = { switch_to_workspace = 4 }
+"Meta + 6" = { switch_to_workspace = 5 }
+"Meta + 7" = { switch_to_workspace = 6 }
+"Meta + 8" = { switch_to_workspace = 7 }
+"Meta + 9" = { switch_to_workspace = 8 }
+"Meta + 0" = { switch_to_workspace = 9 }
+
+"Meta + Shift + 1" = { move_window_to_workspace = 0 }
+"Meta + Shift + 2" = { move_window_to_workspace = 1 }
+"Meta + Shift + 3" = { move_window_to_workspace = 2 }
+"Meta + Shift + 4" = { move_window_to_workspace = 3 }
+"Meta + Shift + 5" = { move_window_to_workspace = 4 }
+"Meta + Shift + 6" = { move_window_to_workspace = 5 }
+"Meta + Shift + 7" = { move_window_to_workspace = 6 }
+"Meta + Shift + 8" = { move_window_to_workspace = 7 }
+"Meta + Shift + 9" = { move_window_to_workspace = 8 }
+"Meta + Shift + 0" = { move_window_to_workspace = 9 }
+
+"Meta + Tab" = "switch_to_last_workspace"
+"Meta + Shift + Enter" = "promote_to_master"
+
+"Meta + Shift + R" = "reload_config"
+"Meta + R" = { binding_mode = "resize" }
+
+[binding_modes.resize]
+"H" = { resize_window_shrink = "horizontal" }
+"L" = { resize_window_grow = "horizontal" }
+"J" = { resize_window_grow = "vertical" }
+"K" = { resize_window_shrink = "vertical" }
+"Enter" = { binding_mode = "default" }
+"Escape" = { binding_mode = "default" }

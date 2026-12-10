@@ -1,4 +1,5 @@
 #!/bin/sh
+. "$CONFIG_DIR/plugins/hover.sh"
 
 # The $NAME variable is passed from sketchybar and holds the name of
 # the item invoking this script:

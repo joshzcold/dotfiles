@@ -15,7 +15,7 @@ source "${CONFIG_DIR}/plugins/aerospace.sh"
 # If you are looking for other colors, see the color picker:
 # https://felixkratz.github.io/SketchyBar/config/tricks#color-picker
 
-sketchybar --bar position=top height=30 blur_radius=30 color=0x40000000
+sketchybar --bar position=bottom height=24 blur_radius=0 color=0xff222222 topmost=window padding_left=0 padding_right=8
 
 ##### Changing Defaults #####
 # We now change some default values, which are applied to all further items.
@@ -25,10 +25,12 @@ sketchybar --bar position=top height=30 blur_radius=30 color=0x40000000
 default=(
 	padding_left=5
 	padding_right=5
-	icon.font="Hack Nerd Font:Bold:17.0"
-	label.font="Hack Nerd Font:Bold:14.0"
-	icon.color=0xffffffff
-	label.color=0xffffffff
+	icon.font="Hack Nerd Font:Bold:14.0"
+	label.font="Hack Nerd Font:Bold:11.0"
+	icon.color=0xffbbbbbb
+	label.color=0xffbbbbbb
+	background.height=24
+	background.corner_radius=0
 	icon.padding_left=4
 	icon.padding_right=4
 	label.padding_left=4
@@ -41,11 +43,12 @@ sketchybar --default "${default[@]}"
 # https://felixkratz.github.io/SketchyBar/config/components#space----associate-mission-control-spaces-with-an-item
 # to indicate active and available mission control spaces.
 #
-sketchybar --add event aerospace_workspace_change
-
-for sid in $(aerospace list-workspaces --all); do
-	update_on_workspace_change "${sid}" "init"
-done
+if /opt/homebrew/bin/rift-cli query workspaces >/dev/null 2>&1; then
+	source "${CONFIG_DIR}/plugins/rift.sh"
+	rift_init
+else
+	aerospace_init
+fi
 
 ##### Adding Left Items #####
 # We add some regular items to the left side of the bar, where
@@ -69,13 +72,20 @@ sketchybar --add item chevron left \
 # https://felixkratz.github.io/SketchyBar/config/events
 
 sketchybar --add item clock right \
-	--set clock update_freq=10 icon= script="$PLUGIN_DIR/clock.sh" \
+	--set clock update_freq=10 icon= script="$PLUGIN_DIR/clock.sh" click_script="open x-apple.systempreferences:com.apple.Date-Time-Settings.extension" \
+	--subscribe clock mouse.entered mouse.exited \
 	--add item volume right \
-	--set volume script="$PLUGIN_DIR/volume.sh" \
-	--subscribe volume volume_change \
+	--set volume script="$PLUGIN_DIR/volume.sh" click_script="open x-apple.systempreferences:com.apple.Sound-Settings.extension" \
+	--subscribe volume volume_change mouse.entered mouse.exited \
 	--add item battery right \
-	--set battery update_freq=120 script="$PLUGIN_DIR/battery.sh" \
-	--subscribe battery system_woke power_source_change
+	--set battery update_freq=60 script="$PLUGIN_DIR/battery.sh" click_script="open x-apple.systempreferences:com.apple.Battery-Settings.extension" \
+	--subscribe battery system_woke power_source_change mouse.entered mouse.exited \
+	--add item wifi right \
+	--set wifi script="$PLUGIN_DIR/wifi.sh" click_script="open x-apple.systempreferences:com.apple.wifi-settings-extension" \
+	--subscribe wifi wifi_change system_woke mouse.entered mouse.exited \
+	--add item display right \
+	--set display icon=$'\uf108' label.drawing=off script="$PLUGIN_DIR/hover.sh" click_script="open x-apple.systempreferences:com.apple.Displays-Settings.extension" \
+	--subscribe display mouse.entered mouse.exited
 
 ##### Force all scripts to run the first time (never do this in a script) #####
 sketchybar --update

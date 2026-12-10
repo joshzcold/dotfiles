@@ -38,6 +38,9 @@
 [per_domain."https://messages.google.com"]
 "content.notifications.enabled" = "true"
 
+[per_domain."https://mtg.delver.app"]
+"content.media.video_capture" = "true"
+
 [per_domain."https://ntfy.sh"]
 "content.notifications.enabled" = "true"
 

@@ -19,7 +19,7 @@ CLIPBOARD_CMD=(xclip -selection clipboard)
 SED_COMMAND="sed"
 
 if [[ "$(uname -s)" == "Darwin" ]]; then
-	SELECTION_CMD=(choose -m)
+	SELECTION_CMD=("$HOME/.config/usr-scripts/kitty-pick" -m -p vault)
 	CLIPBOARD_CMD=(pbcopy)
 	SED_COMMAND="gsed"
 fi
