@@ -42,7 +42,7 @@ return {
   --   end,
   -- },
   -- allows sudo password prompt inside vim
-  { "lambdalisue/suda.vim",   cmd = { "SudaWrite" } },
+  { "lambdalisue/suda.vim",   cmd = { "SudaWrite", "SudaRead" } },
 
   -- :YankMacro [register]
   { "jesseleite/nvim-macroni" },

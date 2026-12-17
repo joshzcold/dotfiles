@@ -40,3 +40,5 @@
 [credential "https://gist.github.com"]
 	helper = 
 	helper = !/nix/store/13hixqsd12vpsgjzc89fn1764ypqrqhk-gh-2.100.0/bin/.gh-wrapped auth git-credential
+[init]
+	defaultBranch = main

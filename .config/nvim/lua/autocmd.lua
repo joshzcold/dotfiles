@@ -56,6 +56,85 @@ vim.api.nvim_create_autocmd("BufReadPost", {
   end,
 })
 
+-- Prompt for SudaWrite on :w to files we can't write, enabling 'confirm' only while such a buffer is focused.
+-- Not suda_smart_edit: its buffer swap segfaults Nvim 0.12 when ui2 is enabled.
+local function needs_sudo(path)
+  if vim.uv.getuid() == 0 or path == "" or path:find("://") then
+    return false
+  end
+  if vim.uv.fs_stat(path) then
+    return vim.fn.filewritable(path) ~= 1
+  end
+  return vim.fn.filewritable(vim.fn.fnamemodify(path, ":h")) ~= 2
+end
+
+vim.api.nvim_create_autocmd({ "BufReadPost", "BufNewFile" }, {
+  group = vim.g.user.event,
+  callback = function(args)
+    local buf = args.buf
+    local path = vim.fn.fnamemodify(vim.api.nvim_buf_get_name(buf), ":p")
+    if vim.bo[buf].buftype ~= "" or not needs_sudo(path) then
+      return
+    end
+    vim.bo[buf].readonly = false
+
+    local saved_confirm
+    local function enable_confirm()
+      if saved_confirm == nil then
+        saved_confirm = vim.o.confirm
+      end
+      vim.o.confirm = true
+    end
+    vim.api.nvim_create_autocmd("BufEnter", { group = vim.g.user.event, buffer = buf, callback = enable_confirm })
+    vim.api.nvim_create_autocmd({ "BufLeave", "BufWipeout" }, {
+      group = vim.g.user.event,
+      buffer = buf,
+      callback = function()
+        if saved_confirm ~= nil then
+          vim.o.confirm, saved_confirm = saved_confirm, nil
+        end
+      end,
+    })
+    if vim.api.nvim_get_current_buf() == buf then
+      enable_confirm()
+    end
+
+    vim.api.nvim_create_autocmd("BufWriteCmd", {
+      group = vim.g.user.event,
+      buffer = buf,
+      nested = true,
+      callback = function(w)
+        if w.match:find("^suda://") then
+          return
+        end
+        local target = vim.fn.fnamemodify(w.match, ":p")
+        local bang = vim.v.cmdbang == 1
+        if target ~= path or not needs_sudo(target) then
+          vim.cmd("noautocmd write" .. (bang and "!" or "") .. " " .. vim.fn.fnameescape(target))
+          return
+        end
+        -- An existing file was already confirmed by Nvim's own prompt (or forced with !).
+        local ok = bang
+          or vim.uv.fs_stat(target) ~= nil
+          or vim.fn.confirm("No permission to create " .. vim.fn.fnamemodify(target, ":~") .. ". Write with sudo?", "&Yes\n&No", 1)
+            == 1
+        if ok then
+          local before = vim.uv.fs_stat(target)
+          vim.cmd("SudaWrite")
+          local after = vim.uv.fs_stat(target)
+          local changed = after
+            and (not before or after.mtime.sec ~= before.mtime.sec or after.mtime.nsec ~= before.mtime.nsec)
+          if changed and vim.v.shell_error == 0 then
+            vim.bo[buf].modified = false
+          end
+        else
+          vim.notify("Not written: " .. target, vim.log.levels.WARN)
+        end
+      end,
+    })
+  end,
+})
+
 -- Ansible
 vim.api.nvim_create_autocmd({ "FileType" }, {
   pattern = { "yaml.ansible" },
